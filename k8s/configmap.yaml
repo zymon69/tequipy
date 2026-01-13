@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temperature-proxy-api-config
+  labels:
+    app: temperature-proxy-api
+data:
+  application-prod.yml: |
+    server:
+      port: 8080
+
+    spring:
+      application:
+        name: temperature-proxy-api
+      cache:
+        type: caffeine
+      jackson:
+        property-naming-strategy: SNAKE_CASE
+
+    management:
+      endpoints:
+        web:
+          exposure:
+            include: health,info,metrics,caches
+      endpoint:
+        health:
+          show-details: when-authorized
+      health:
+        livenessstate:
+          enabled: true
+        readinessstate:
+          enabled: true
+
+    # Application specific configuration
+    temperature:
+      api:
+        open-meteo:
+          base-url: https://api.open-meteo.com/v1/forecast
+          timeout: 1000ms  # 1 second timeout
+      cache:
+        ttl: 60s  # 60 seconds cache TTL
+
+    logging:
+      level:
+        com.tequipy.temperature: INFO
+        org.springframework.web.client: WARN
